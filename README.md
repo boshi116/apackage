@@ -1,12 +1,11 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-11-28 05:52:15
-- **更新文件数**：31
+- **更新时间**：2026-11-29 04:48:59
+- **更新文件数**：7
 - **更新插件**：
   - `openwrt-bandix`
-  - `openwrt-daede`
+  - `openwrt-honk`
   - `openwrt-passwall`
-  - `openwrt-passwall2`
 
 ---
 
