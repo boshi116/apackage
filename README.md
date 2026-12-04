@@ -1,14 +1,9 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-03 23:44:43
-- **更新文件数**：30
+- **更新时间**：2026-12-04 11:21:10
+- **更新文件数**：19
 - **更新插件**：
-  - `luci-theme-argon`
-  - `msd_lite`
   - `openwrt-honk`
-  - `openwrt-passwall`
-  - `openwrt-passwall2`
-  - `webdav2`
 
 ---
 
