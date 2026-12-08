@@ -6,7 +6,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=luci-app-ipsec-server
-PKG_VERSION:=20261206
+PKG_VERSION:=20261208
 PKG_RELEASE:=1
 
 PKG_MAINTAINER:=Lienol <lawlienol@gmail.com>

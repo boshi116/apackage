@@ -1,11 +1,14 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-08 10:52:05
-- **更新文件数**：16
+- **更新时间**：2026-12-09 07:58:17
+- **更新文件数**：569
 - **更新插件**：
-  - `luci-app-aria2`
+  - `luci-app-dashboard`
   - `luci-app-ipsec-server`
+  - `luci-theme-argon`
   - `openwrt-honk`
+  - `openwrt-passwall`
+  - `openwrt-passwall2`
 
 ---
 
