@@ -1,2 +1,0 @@
-# An unmatched wildcard is valid while the VPN service is stopped.
-include "/var/run/luci-app-ipsec-server.fw4*.nft"
