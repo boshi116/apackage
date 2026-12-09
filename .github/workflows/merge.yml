@@ -165,7 +165,6 @@ jobs:
           (
             # 批次2
             git_clone "https://github.com/gaobin89/luci-app-timecontrol" "luci-app-timecontrol" || true
-            git_clone "https://github.com/hxzlplp7/luci-app-dashboard" "luci-app-dashboard" || true
             git_clone "https://github.com/sirpdboy/luci-app-advancedplus" "luci-app-advancedplus" || true
             git_clone "https://github.com/sirpdboy/luci-app-partexp" "luci-app-partexp" || true
             git_clone "https://github.com/sirpdboy/netspeedtest" "netspeedtest" || true
@@ -191,7 +190,7 @@ jobs:
             git_clone "https://github.com/ZeaKyX/speedtest-web" "speedtest-web" || true
             git_clone "https://github.com/ZeaKyX/luci-app-speedtest-web" "luci-app-speedtest-web" || true
             git_clone "https://github.com/vernesong/OpenClash" "OpenClash" || true
-            git_clone "https://github.com/mgz0227/luci-app-ipsec-server" "luci-app-ipsec-server" || true
+            # git_clone "https://github.com/mgz0227/luci-app-ipsec-server" "luci-app-ipsec-server" || true
             #git_clone "https://github.com/sbwml/luci-app-quickfile" "luci-app-quickfile" || true
             
           ) &
@@ -224,7 +223,7 @@ jobs:
             git_clone "https://github.com/timsaya/openwrt-bandix-plus" "openwrt-bandix-plus" || true
             git_clone "https://github.com/huchd0/luci-app-netwiz" "luci-app-netwiz" || true
             git_clone "https://github.com/tpxcer/minigate" "minigate" || true
-            git_clone "https://github.com/LianXia233/luci-app-netmonitor" "luci-app-netmonitor" || true
+             #git_clone "https://github.com/LianXia233/luci-app-netmonitor" "luci-app-netmonitor" || true
             git_clone "https://github.com/kenzok8/openwrt-tower" "openwrt-tower" || true
             git_clone "https://github.com/zhouzhouzk/luci-app-netview" "luci-app-netview" || true
             git_clone "https://github.com/Openwrt-Passwall/openwrt-passwall2" "openwrt-passwall2" || true
