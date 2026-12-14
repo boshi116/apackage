@@ -1,9 +1,11 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-13 09:24:29
-- **更新文件数**：29
+- **更新时间**：2026-12-14 12:16:54
+- **更新文件数**：19
 - **更新插件**：
-  - `luci-app-lucky`
+  - `"openwrt-bandix`
+  - `openwrt-bandix`
+  - `openwrt-honk`
   - `openwrt-passwall`
   - `openwrt-passwall2`
 
