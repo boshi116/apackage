@@ -1,13 +1,13 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-14 12:16:54
-- **更新文件数**：19
+- **更新时间**：2026-12-15 14:29:29
+- **更新文件数**：21
 - **更新插件**：
-  - `"openwrt-bandix`
-  - `openwrt-bandix`
-  - `openwrt-honk`
-  - `openwrt-passwall`
-  - `openwrt-passwall2`
+  - `luci-app-rtbwmon`
+  - `luci-app-unishare`
+  - `luci-theme-argon`
+  - `msd_lite`
+  - `openwrt-daede`
 
 ---
 
