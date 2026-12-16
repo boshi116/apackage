@@ -1,13 +1,13 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-15 14:29:29
-- **更新文件数**：21
+- **更新时间**：2026-12-16 14:24:35
+- **更新文件数**：19
 - **更新插件**：
-  - `luci-app-rtbwmon`
-  - `luci-app-unishare`
-  - `luci-theme-argon`
+  - `luci-app-adguardhome`
   - `msd_lite`
-  - `openwrt-daede`
+  - `openwrt-passwall`
+  - `openwrt-passwall2`
+  - `webdav2`
 
 ---
 
