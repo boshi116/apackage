@@ -1,13 +1,12 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-16 14:24:35
+- **更新时间**：2026-12-17 05:35:56
 - **更新文件数**：19
 - **更新插件**：
-  - `luci-app-adguardhome`
-  - `msd_lite`
+  - `luci-theme-argon`
   - `openwrt-passwall`
   - `openwrt-passwall2`
-  - `webdav2`
+  - `smartdns`
 
 ---
 
