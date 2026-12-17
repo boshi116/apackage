@@ -1,9 +1,13 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-17 13:21:03
-- **更新文件数**：35
+- **更新时间**：2026-12-18 02:16:30
+- **更新文件数**：32
 - **更新插件**：
-  - `rtp2httpd`
+  - `luci-app-adguardhome`
+  - `luci-app-smartdns`
+  - `openwrt-daede`
+  - `openwrt-passwall`
+  - `openwrt-passwall2`
 
 ---
 
