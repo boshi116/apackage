@@ -1,9 +1,12 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-20 12:27:54
-- **更新文件数**：16
+- **更新时间**：2026-12-21 01:39:35
+- **更新文件数**：23
 - **更新插件**：
-  - `luci-app-adblock-fast`
+  - `openwrt-daede`
+  - `openwrt-honk`
+  - `openwrt-passwall`
+  - `openwrt-passwall2`
 
 ---
 

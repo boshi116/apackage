@@ -75,19 +75,10 @@ python3 ci/prepare-linux66-package.py
 ## 安装
 
 ```bash
-# 大陆推荐：jsDelivr 镜像，比 ghfast 之类的加速站稳定
 wget -O - https://cdn.jsdelivr.net/gh/kenzok8/openwrt-honk@main/scripts/install.sh | ash
 ```
 
-```bash
-# 直连 GitHub：镜像还没同步到最新脚本时用
-wget -O - https://raw.githubusercontent.com/kenzok8/openwrt-honk/refs/heads/main/scripts/install.sh | ash
-```
-
-> - jsDelivr 对 `@main` 有缓存（最长约 12 小时），刚改过的脚本可能延迟生效；脚本执行时仍会去 GitHub 取最新 Release，装到的版本不受影响。
-> - 安装包下载默认走 `GH_PROXY`（`https://ghfast.top/`），失败自动回落直连 GitHub。换加速站：`GH_PROXY=https://你的加速站/ wget -O - ... | ash`。
-> - 取 Release 列表走 `api.github.com`，直连不通时会重试一次；被拦或限流仍失败就给条报错，需要自己指定代理：`GH_API_PROXY=https://你的代理/ wget -O - ... | ash`（该代理需能转发 `api.github.com`）。
-> - 脚本会复用设备已有的 Geo 数据包；缺少时从聚合源下载，失败则用设备现有软件源。
+升级：重跑上面的命令。下载慢可换加速站：把末尾的 `ash` 换成 `GH_PROXY=https://你的加速站/ ash`。
 
 装了什么：
 
@@ -101,38 +92,7 @@ wget -O - https://raw.githubusercontent.com/kenzok8/openwrt-honk/refs/heads/main
 wget -O - https://cdn.jsdelivr.net/gh/kenzok8/openwrt-honk@main/scripts/uninstall.sh | ash
 ```
 
-## 升级与软件源渠道
-
-| 渠道 | 地址 / 方式 | 适用场景 | 建议长期挂源 |
-| :--- | :--- | :--- | :---: |
-| **GitHub Release / 安装脚本** | `install.sh` | 首次安装、急用最新版本、不改系统软件源 | - |
-| **`honk` / `honkloom` 独立子源（推荐）** | `https://down.dllkids.xyz/openwrt-feed/honk/<25.12\|24.10>/<arch>/`<br>`https://down.dllkids.xyz/openwrt-feed/honkloom/<25.12\|24.10>/<arch>/` | 只更新 Honk 套件，不引入其他第三方包，使用统一公钥 `dllkids-feed.pub.pem` / `dllkids-feed.pub` 验签 | 是 |
-| **全量聚合源** | `openwrt-feed-setup.sh` | 一次性查找安装仓库合集中的其他插件 | 否（包数量多，可能覆盖官方源包版本） |
-
-**① 重跑安装脚本**（不用配软件源，最稳）
-
-```bash
-wget -O - https://cdn.jsdelivr.net/gh/kenzok8/openwrt-honk@main/scripts/install.sh | ash
-```
-
-**② 一键挂独立子源**（推荐长期自动更新：自动装公钥、识别 25.12/24.10 与架构并刷索引，不引入其他第三方包）
-
-```bash
-# 只挂 honk 独立子源
-wget -qO- https://down.dllkids.xyz/openwrt-feed/openwrt-feed-setup.sh | sh -s -- honk
-
-# 如同时使用 HonkLoom，一次挂齐 honk + honkloom 两个独立子源
-wget -qO- https://down.dllkids.xyz/openwrt-feed/openwrt-feed-setup.sh | sh -s -- honk honkloom
-```
-
-**③ 一键配置全量聚合源**（含其他仓库插件，适合临时装包）：
-
-```bash
-wget -qO- https://down.dllkids.xyz/openwrt-feed/openwrt-feed-setup.sh | sh
-```
-
-> 「软件包更新」卡片只查本机 apk/opkg 源，不查 GitHub。用安装脚本装的机器没有把 feed 写进源，卡片会一直显示「已是最新」；挂好独立子源或聚合源并刷索引后即可在线升级。
-> 刚发布的版本要等聚合工作流签名同步（约 2 分钟）才会进索引，急着升级直接重跑安装脚本。
+默认保留配置；连配置一起删：把末尾的 `ash` 换成 `HONK_PURGE=1 ash`。
 
 ## 使用
 
@@ -168,31 +128,31 @@ Clash API 的密钥单独存放在 `/etc/honk/secrets.dae`，主配置只 includ
 
 ## 内核 BTF
 
-honk-core 用 CO-RE eBPF，缺 BTF 起不来。查找顺序与核心一致：
+honk-core 基于 CO-RE eBPF，没有 BTF 无法启动。按以下顺序查找：
 
-1. `HONK_VMLINUX_BTF` 指定的文件 —— 设了它就只认这一个，读不到直接拒绝启动，不回退。
-2. `/sys/kernel/btf/vmlinux` —— 内核自带 BTF 的固件有（如 ImmortalWrt）。
-3. `/usr/lib/debug/boot/vmlinux` —— [vmlinux-btf](https://github.com/kenzok8/vmlinux-btf) 装的就是这里，官方 OpenWrt 走这条。
+| 顺序 | 位置 | 适用 |
+| :---: | :--- | :--- |
+| 1 | `HONK_VMLINUX_BTF` 指定的文件 | 手动指定；读不到就拒绝启动，不再往下找 |
+| 2 | `/sys/kernel/btf/vmlinux` | 内核自带 BTF 的固件，如 ImmortalWrt |
+| 3 | `/usr/lib/debug/boot/vmlinux` | 官方 OpenWrt，由 [vmlinux-btf](https://github.com/kenzok8/vmlinux-btf) 提供 |
 
-- 安装脚本发现两条默认路径都没有时，按内核版本补装 `vmlinux-btf`：软件源里有当前内核那个版本就直接装；没有就按 `uname -r` 去 [vmlinux-btf 的 releases](https://github.com/kenzok8/vmlinux-btf/releases/tag/latest) 取同版本包（feed 只保留最新一版，内核一换就对不上）；两处都没有才只打印提示。同系列补丁号不同的包照装但打警告。
-- 自编译或快照内核没有现成包：拿同一次编译的 `vmlinux` 跑 `pahole --btf_encode_detached=vmlinux.btf vmlinux`，放到 `/usr/lib/debug/boot/vmlinux`，或用 `HONK_VMLINUX_BTF` 指过去。
-- 只有内核自带 BTF 时才启用「原生 UDP 接收追踪」，用外部 BTF 时该功能降级，其余功能不受影响。
+- **一般不用管**：后两处都没有时，安装脚本会按内核版本自动补装 `vmlinux-btf`。
+- **自编译 / 快照内核**：没有现成包，需要自己生成，见[内核与 BTF](https://kenzok8.github.io/openwrt-honk/kernel.html)。
+- **外部 BTF 的限制**：「原生 UDP 接收追踪」会降级，其余功能不受影响。
 
 ## 构建与发布
 
-**固定输入。** 核心和 Doona 的完整提交、Doona OpenWrt 补丁摘要都固定在 `ci/pins.env`。SDK 由 `kenzok8/gh-action-sdk` 拉取 ImmortalWrt SDK 容器（`<arch>-openwrt-25.12`），构建时把 SDK 身份记到 `sdk-info.txt`。Doona 从源码构建并保留 OpenWrt 同源 API 补丁，归档不含可选中文字体，浏览器用系统字体。
-
-**自动更新。** 核心跟官方 `v*` tag（eBPF nightly 从上游源码读，不写死），Doona 跟版本号。`auto-bump.yml` 每天检查一次：官方出新 tag 或 Doona 版本号变了，才在独立分支写入 pin、包版本和归档哈希，跑全部 7 组 SDK 安装包，矩阵全绿直接推进 `main`、正式 tag、Release 与 R2 软件源；任一 SDK 失败就只留候选分支，不动正式源。
-
-**构建环境。** 完整构建（含核心）需在大小写敏感的 Linux 文件系统上跑（Doona 上游有仅大小写不同的文件）。需要 Rust / rustup、Zig 0.14.1、Node.js 22.13+ 与 Corepack、Git、curl、ripgrep、GNU tar、zstd、`readelf`，以及 `build-essential`、clang、LLVM、libbpf、libelf、pkg-config、CMake、libclang 和 OpenWrt SDK 所需工具。核心交叉编译脚本会核对 Rust / Doona / SDK 输入与 Zig、bpf-linker 版本；SDK 阶段限定 Linux x86_64。
+- **输入固定**：核心、Doona 的提交和补丁摘要都锁定在 [`ci/pins.env`](ci/pins.env)。
+- **自动更新**：每天检查上游，有新版本就构建全部 7 个架构；全部通过才发布，有一个失败就不动正式源。
+- **本地构建**：需要 Linux x86_64 和大小写敏感的文件系统。
 
 ```sh
-bash scripts/check.sh
-ci/build-doona.sh
-ci/build-core.sh
+bash scripts/check.sh   # 静态检查
+ci/build-doona.sh       # 构建 Doona
+ci/build-core.sh        # 交叉编译核心
 ```
 
-源码归档写入被 Git 忽略的 `artifacts/cache/`。7 组 SDK 安装包（7 架构 × SDK 25.12）由 `release.yml` 构建，它从本次运行独立的源码资产 tag 下载带 SHA256 的阶段文件，任一散列不匹配或安装包缺失都会使构建失败。
+工具链与完整流程见[构建与发布](https://kenzok8.github.io/openwrt-honk/development.html)。
 
 ## 致谢
 
