@@ -7,7 +7,7 @@ ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 source "$ROOT/ci/pins.env"
 CORE_LANE=${CORE_LANE:-stable}
 case "$CORE_LANE" in
-	stable) CORE_ARCHS=${CORE_ARCHS:-"x86_64 aarch64 armv7"} ;;
+	stable) CORE_ARCHS=${CORE_ARCHS:-"x86_64 aarch64"} ;;
 	linux66)
 		source "$ROOT/ci/pins-linux66.env"
 		CORE_ARCHS=${CORE_ARCHS:-x86_64}
@@ -64,7 +64,11 @@ if [ "$CORE_LANE" = linux66 ]; then
 	git -C "$WORK_DIR/source" apply "$compat_patch"
 fi
 
-CORE_PATCH="$ROOT/ci/patches/honk-core-config-validate.patch"
+if [ "$CORE_LANE" = linux66 ]; then
+	CORE_PATCH="$ROOT/ci/patches/honk-core-config-validate-linux66.patch"
+else
+	CORE_PATCH="$ROOT/ci/patches/honk-core-config-validate.patch"
+fi
 git -C "$WORK_DIR/source" apply --check "$CORE_PATCH"
 git -C "$WORK_DIR/source" apply "$CORE_PATCH"
 git -C "$WORK_DIR/source" diff --check
@@ -95,9 +99,9 @@ done
 rg -q '^clash-api\s*=' "$WORK_DIR/source/crates/honk-core/Cargo.toml"
 rg -q '^ebpf\s*=' "$WORK_DIR/source/crates/honk-core/Cargo.toml"
 rg -q '^native-api\s*=' "$WORK_DIR/source/crates/honk-core/Cargo.toml"
-test -x "$WORK_DIR/source/ci/zigcc"
-test -x "$WORK_DIR/source/ci/zigcxx"
-test -x "$WORK_DIR/source/ci/zig-bindgen-env"
+test -x "$ROOT/ci/zigcc"
+test -x "$ROOT/ci/zigcxx"
+test -x "$ROOT/ci/zig-bindgen-env"
 
 BPF_LINKER_TGZ="$WORK_DIR/bpf-linker.tar.zst"
 BPF_LINKER_URL="https://github.com/aya-rs/bpf-linker/releases/download/v$BPF_LINKER_VERSION/bpf-linker-x86_64-unknown-linux-musl.tar.zst"
@@ -114,9 +118,13 @@ esac
 
 # The stable datapath has no architecture-specific kprobe register reads.
 if [ "$CORE_LANE" = stable ]; then
-	cd "$WORK_DIR/source/crates/honk-ebpf"
-	cargo +"$EBPF_NIGHTLY" build --locked --release -Zbuild-std=core --target bpfel-unknown-none
-	readelf -S target/bpfel-unknown-none/release/honk-ebpf | rg -q '\.BTF'
+	if [ -f "$WORK_DIR/source/ci/ebpf-objects.sh" ]; then
+		sh "$WORK_DIR/source/ci/ebpf-objects.sh" build legacy-tc
+	else
+		cd "$WORK_DIR/source/crates/honk-ebpf"
+		cargo +"$EBPF_NIGHTLY" build --locked --release -Zbuild-std=core --target bpfel-unknown-none
+		readelf -S target/bpfel-unknown-none/release/honk-ebpf | rg -q '\.BTF'
+	fi
 fi
 
 # Doona stays on disk (/usr/share/doona) and is served by luci-app-honk, so the
@@ -141,29 +149,23 @@ fi
 	fi
 } > "$STAGE_MK"
 
-# aya 0.14+ exhaustively destructures libc::timespec. From libc 0.2.19x the
-# 32-bit time64 layouts (musl32_time64 / gnu_time_bits64) carry a private
-# padding field, so the pattern stops compiling. One-line fix to the vendored
-# source; harmless on 64-bit. Matches whatever aya the pinned lock resolves.
-if ! cargo +"$TOOLCHAIN" fetch --locked --target x86_64-unknown-linux-musl >/dev/null 2>&1; then
-	echo "warning: cargo fetch failed; vendored-source patches below may be skipped" >&2
-fi
-for aya_utils in "$CARGO_HOME"/registry/src/*/aya-*/src/programs/utils.rs "$WORK_DIR/source/vendor/aya/src/programs/utils.rs"; do
-	[ -f "$aya_utils" ] || continue
-	sed -i 's/let libc::timespec { tv_sec, tv_nsec } = time;/let libc::timespec { tv_sec, tv_nsec, .. } = time;/' "$aya_utils"
-done
+# 32-bit musl time64 workarounds are only needed when building armv7 (linux66 lane).
+case " $CORE_ARCHS " in
+*" armv7 "*)
+	# aya 0.14+ exhaustively destructures libc::timespec. From libc 0.2.19x the
+	# 32-bit time64 layouts (musl32_time64 / gnu_time_bits64) carry a private
+	# padding field, so the pattern stops compiling.
+	if ! cargo +"$TOOLCHAIN" fetch --locked --target x86_64-unknown-linux-musl >/dev/null 2>&1; then
+		echo "warning: cargo fetch failed; vendored-source patches below may be skipped" >&2
+	fi
+	for aya_utils in "$CARGO_HOME"/registry/src/*/aya-*/src/programs/utils.rs "$WORK_DIR/source/vendor/aya/src/programs/utils.rs"; do
+		[ -f "$aya_utils" ] || continue
+		sed -i 's/let libc::timespec { tv_sec, tv_nsec } = time;/let libc::timespec { tv_sec, tv_nsec, .. } = time;/' "$aya_utils"
+	done
 
-# honk-core's monotonic_nanos() builds libc::timespec with a struct literal,
-# which breaks on 32-bit musl with musl32_time64 (private __pad0 field), and
-# mixes i64 tv_sec with i32 tv_nsec in saturating_add. Upstream beta.7 added
-# the same literal in honk-outbound's monotonic_coarse_ns() (urltest.rs),
-# which breaks the armv7 build the same way (auto-bump #79). Patch the pinned
-# source; all three changes are no-ops on 64-bit.
-# NOTE: urltest.rs is patched only when the literal is present — the 6.6
-# fork predates beta.7 and has no monotonic_coarse_ns() yet.
-driver_rs="$WORK_DIR/source/crates/honk-core/src/control/udp_endpoint/driver.rs"
-urltest_rs="$WORK_DIR/source/crates/honk-outbound/src/alive/urltest.rs"
-python3 - "$driver_rs" "$urltest_rs" <<'PYEOF'
+	driver_rs="$WORK_DIR/source/crates/honk-core/src/control/udp_endpoint/driver.rs"
+	urltest_rs="$WORK_DIR/source/crates/honk-outbound/src/alive/urltest.rs"
+	python3 - "$driver_rs" "$urltest_rs" <<'PYEOF'
 import sys
 driver, urltest = sys.argv[1], sys.argv[2]
 old_struct = """    let mut ts = libc::timespec {
@@ -188,6 +190,8 @@ if old_struct in u:
 else:
     print("urltest.rs has no timespec literal, skipping")
 PYEOF
+	;;
+esac
 
 for arch in $CORE_ARCHS; do
 	if [ "$CORE_LANE" = linux66 ]; then
@@ -212,9 +216,9 @@ for arch in $CORE_ARCHS; do
 	lupper=$(printf '%s' "$target" | tr 'a-z-' 'A-Z_')
 
 	export ZIGCC_TARGET="$zig_target"
-	eval "export CC_${target//-/_}=\$PWD/ci/zigcc"
-	eval "export CXX_${target//-/_}=\$PWD/ci/zigcxx"
-	eval "export CARGO_TARGET_${lupper}_LINKER=\$PWD/ci/zigcc"
+	eval "export CC_${target//-/_}=\$ROOT/ci/zigcc"
+	eval "export CXX_${target//-/_}=\$ROOT/ci/zigcxx"
+	eval "export CARGO_TARGET_${lupper}_LINKER=\$ROOT/ci/zigcc"
 	# 32-bit musl: Rust's libc defaults time_t to i32 (c_long) unless the
 	# musl32_time64 cfg is set, but zig's musl headers (musl >= 1.2.0) use
 	# 64-bit time_t, so bindgen sees i64. Force the cfg to align libc's
@@ -225,7 +229,7 @@ for arch in $CORE_ARCHS; do
 		armv7) extra_rustflags=" --cfg musl32_time64" ;;
 	esac
 	eval "export CARGO_TARGET_${lupper}_RUSTFLAGS='-C link-self-contained=no${extra_rustflags}'"
-	BINDGEN_EXTRA_CLANG_ARGS=$("$PWD/ci/zig-bindgen-env" "$zig_target")
+	BINDGEN_EXTRA_CLANG_ARGS=$("$ROOT/ci/zig-bindgen-env" "$zig_target")
 	export BINDGEN_EXTRA_CLANG_ARGS
 
 	cargo +"$TOOLCHAIN" build --locked --release -p honk-core \
@@ -276,7 +280,7 @@ cat > "$PROVENANCE" <<EOF
     "version": "$CORE_VERSION",
     "lane": "$CORE_LANE",
     "features": "$FEATURES",
-    "architectures": ["x86_64", "aarch64", "armv7"]
+    "architectures": ["x86_64", "aarch64"]
   },
   "bpf_linker": {
     "release_version": "$BPF_LINKER_VERSION",
@@ -286,7 +290,7 @@ cat > "$PROVENANCE" <<EOF
 }
 EOF
 
-python3 - "$PROVENANCE" "$CORE_ARCHS" "${CORE_COMPAT_PATCH_SHA256:-}" "$ROOT" <<'PYEOF'
+python3 - "$PROVENANCE" "$CORE_ARCHS" "${CORE_COMPAT_PATCH_SHA256:-}" "$ROOT" "$CORE_PATCH" <<'PYEOF'
 import hashlib
 import json
 import sys
@@ -297,7 +301,7 @@ data = json.loads(path.read_text())
 data["core"]["architectures"] = sys.argv[2].split()
 root = Path(sys.argv[4])
 data["core"]["configuration_patch_sha256"] = hashlib.sha256(
-    (root / "ci/patches/honk-core-config-validate.patch").read_bytes()).hexdigest()
+    Path(sys.argv[5]).read_bytes()).hexdigest()
 data["core"]["builder_sha256"] = hashlib.sha256(
     (root / "ci/build-core.sh").read_bytes()).hexdigest()
 if sys.argv[3]:
