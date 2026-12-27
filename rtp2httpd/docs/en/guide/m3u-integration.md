@@ -98,7 +98,7 @@ http://192.168.1.1:5140/Internal-HLS-Source
 ```
 
 > [!NOTE]
-> - EPG URL has been converted to rtp2httpd proxy address
+> - EPG URL has been converted to rtp2httpd proxy address. An external M3U fetched over HTTP/HTTPS can only use an `http://` or `https://` EPG URL; inline M3U and local M3U files can also use `file://`
 > - CCTV-1 and CCTV-2 URLs have been converted to rtp2httpd proxy addresses
 > - CCTV-1's catchup-source has also been converted, preserving dynamic placeholders
 > - The HLS source's HTTP URL is also converted to an rtp2httpd proxy address, so internal HLS sources can be exposed through rtp2httpd
@@ -142,12 +142,12 @@ rtp2httpd can recognize and convert the following URL formats:
 
 ### Conversion Examples
 
-| Original URL                                | Converted URL                             |
-| ------------------------------------------- | ----------------------------------------- |
-| `rtp://239.253.64.120:5140`                 | `http://hostname:5140/CCTV-1`             |
-| `rtsp://10.0.0.50:554/live`                 | `http://hostname:5140/CCTV-2`             |
-| `http://router:5140/rtp/239.1.1.1:1234`     | `http://hostname:5140/ChannelName`        |
-| `http://10.0.0.60/live/stream.m3u8` (HLS source) | `http://hostname:5140/ChannelName`        |
+| Original URL                                     | Converted URL                      |
+| ------------------------------------------------ | ---------------------------------- |
+| `rtp://239.253.64.120:5140`                      | `http://hostname:5140/CCTV-1`      |
+| `rtsp://10.0.0.50:554/live`                      | `http://hostname:5140/CCTV-2`      |
+| `http://router:5140/rtp/239.1.1.1:1234`          | `http://hostname:5140/ChannelName` |
+| `http://10.0.0.60/live/stream.m3u8` (HLS source) | `http://hostname:5140/ChannelName` |
 
 **Service Name Extraction Rule**: Use the text after the last comma in the `#EXTINF` line as the service name.
 
