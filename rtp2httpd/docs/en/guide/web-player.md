@@ -9,6 +9,7 @@ rtp2httpd includes a modern web-based player that allows you to watch configured
 - **Time-Shifted Playback**: Supports EPG (Electronic Program Guide) and time-shifted playback (requires catchup source)
 - **Fast Startup**: Achieves millisecond-level channel switching with FCC
 - **Seamless Channel Switching**: Preloads the new stream when switching channels to reduce black screens
+- **[DLNA Casting](./dlna-cast.md)**: Cast live channels and catch-up programmes to a DLNA receiver on your local network
 - **Responsive Design**: UI adapts to both desktop and mobile devices
 - **PWA Support**: Can be added to the home screen on phones, tablets, desktops, or LG webOS TVs for app-like quick access
 - **Zero Overhead**: Pure web frontend implementation with virtually no resource overhead on rtp2httpd (no decoding/transcoding overhead)
@@ -115,6 +116,19 @@ If a source URL has a `$label` suffix, the player extracts it as the source's di
 > Channel aggregation is a frontend feature of the **built-in web player**, not a server-side behavior of rtp2httpd. Whether third-party players (such as APTV, TiviMate, etc.) support similar aggregated display depends on their own implementation. The rtp2httpd server only parses `$label`, generates independent service paths, and preserves `$label` in the converted M3U.
 
 For M3U configuration of source labels, see [M3U Playlist Integration](/en/guide/m3u-integration#source-labels).
+
+## Channel Numbers
+
+The player uses `tvg-chno` from the M3U as the channel number when present. It may look like `5` or `5.1`:
+
+```m3u
+#EXTINF:-1 tvg-chno="5" group-title="CCTV",CCTV-5
+http://192.168.1.1:5140/rtp/239.253.64.124:5140
+```
+
+Channels without a number get the unused integers starting from 1, in playlist order. If several channels have the same `tvg-chno`, the first one keeps it and the others are assigned new numbers. The channel list always follows playlist order and is not re-sorted by channel number.
+
+Enter a channel number with a keyboard or remote control to switch to that channel. For numbers such as `5.1`, use `.` or `-` as the separator.
 
 ## Seamless Channel Switching
 
@@ -224,4 +238,5 @@ Example: `{utc:YmdHMS}` → `20250115103045`
 
 - [M3U Playlist Integration](/en/guide/m3u-integration): M3U configuration and source labels
 - [FCC Fast Channel Change Setup](/en/guide/fcc-setup): Enable millisecond-level channel switching
+- [DLNA Casting](./dlna-cast.md): Choose a channel in the web player and watch it on a DLNA receiver
 - [Configuration Reference](/en/reference/configuration): Player-related configuration parameters

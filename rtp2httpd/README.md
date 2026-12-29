@@ -27,6 +27,12 @@ rtp2httpd 是一个 IPTV 转发服务器，支持将组播 RTP/UDP、RTSP 转换
   - 支持 Reed-Solomon FEC 冗余恢复，可抵抗轻度丢包（需组播上游支持 FEC）
 - **频道快照**：支持通过 HTTP 请求快速获取频道的快照图片，降低播放端解码压力
 
+### 🏠 局域网设备接入
+
+- **HDHomeRun 模拟**：在 Plex、Emby、Jellyfin 等客户端中[手动添加设备](docs/guide/hdhomerun.md)，收看和录制直播频道
+- **DLNA 媒体服务器**：在支持 DLNA 的播放器中[按分组浏览和播放直播频道](docs/guide/dlna-server.md)，无需导入 M3U 播放列表
+- **DLNA 投屏**：在内置 Web 播放器中选择直播频道或回看节目，[投到局域网内的 DLNA 接收设备](docs/guide/dlna-cast.md)
+
 ### ⚡ FCC 快速换台技术
 
 - **支持运营商 FCC 协议**：搭配运营商 FCC 服务器，实现毫秒级换台响应，媲美原生 IPTV 机顶盒
@@ -64,7 +70,7 @@ rtp2httpd 是一个 IPTV 转发服务器，支持将组播 RTP/UDP、RTSP 转换
 https://github.com/user-attachments/assets/ca1a332f-d6e7-4a1e-be88-92bef67758b3
 
 > [!TIP]
-> 快速换台需要使用针对 IPTV 优化的播放器，例如 [mytv-android](https://github.com/mytv-android/mytv-android) / [TiviMate](https://tivimate.com) / [Cloud Stream](https://apps.apple.com/us/app/cloud-stream-iptv-player/id1138002135) 等（视频中的播放器是 mytv-android）。
+> 快速换台需要使用针对 IPTV 优化的播放器，例如 [mytv-android](https://github.com/mytv-android/mytv-android) / [TiviMate](https://tivimate.com) / [APTV](https://apps.apple.com/cn/app/aptv/id1630403500) 等（视频中的播放器是 mytv-android）。
 > 常见普通播放器，例如 PotPlayer / IINA 等，没有专门优化起播速度，FCC 效果不明显。
 
 ### 内置播放器
