@@ -1,11 +1,15 @@
 ## 📦 自用包自动更新
 
-- **更新时间**：2026-12-31 13:45:46
-- **更新文件数**：28
+- **更新时间**：2027-01-01 04:27:52
+- **更新文件数**：56
 - **更新插件**：
+  - `"openwrt-passwall`
+  - `luci-app-smartdns`
   - `openwrt-passwall`
   - `openwrt-passwall2`
   - `openwrt-tower`
+  - `rtp2httpd`
+  - `smartdns`
 
 ---
 
